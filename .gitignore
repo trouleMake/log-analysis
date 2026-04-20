@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+
+# Virtual env
+.venv/
+venv/
+env/
+
+# IDE
+.idea/
+.vscode/
+
+# Test / cache
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Runtime data
+data/logs/*.log
+data/reports/*.md
+
+# Keep directory structure
+!data/logs/.gitkeep
+!data/reports/.gitkeep

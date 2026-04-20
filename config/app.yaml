@@ -1,0 +1,25 @@
+log_dir: data/logs
+report_dir: data/reports
+offset_file: data/read_offsets.json
+report_filename_prefix: daily_report
+
+keywords:
+  - error
+  - exception
+  - timeout
+  - refused
+  - failed
+
+smtp:
+  host: ""
+  port: 25
+  username: ""
+  password: ""
+  sender: ""
+  recipients: []
+  use_tls: false
+
+webhook:
+  enabled: false
+  url: ""
+  timeout: 5
