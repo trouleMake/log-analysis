@@ -4,7 +4,6 @@ import re
 from dataclasses import dataclass, field
 from datetime import datetime
 
-
 LEVELS = ("DEBUG", "INFO", "WARNING", "WARN", "ERROR", "CRITICAL")
 LEVEL_PATTERN = "|".join(LEVELS)
 LOG_PATTERN = re.compile(
@@ -18,7 +17,7 @@ LOG_PATTERN = re.compile(
     (?P<message>.*?)
     $
     """,
-    re.IGNORECASE | re.VERBOSE,
+    re.IGNORECASE | re.VERBOSE | re.DOTALL,
 )
 EXCEPTION_PATTERN = re.compile(r"([A-Za-z_][A-Za-z0-9_]*(?:Error|Exception|Timeout))")
 
@@ -59,8 +58,12 @@ def extract_exception_type(message: str) -> str | None:
 
 
 def normalize_exception(message: str) -> str:
-    normalized = re.sub(r"\b\d+\b", "<num>", message)
-    normalized = re.sub(r"'[^']*'|\"[^\"]*\"", "<str>", normalized)
+    normalized = re.sub(r"'[^']*'|\"[^\"]*\"", "<STR>", message)
+    normalized = re.sub(r"\b(order|job|shard|tenant|version)\s+[\w.-]+\b", r"\1 <ID>", normalized, flags=re.IGNORECASE)
+    normalized = re.sub(r"\b\d+\s*ms\b", "<N>ms", normalized, flags=re.IGNORECASE)
+    normalized = re.sub(r"\b\d+\s*(s|sec|secs|second|seconds)\b", "<N>s", normalized, flags=re.IGNORECASE)
+    normalized = re.sub(r"\b\d+\s*(m|min|mins|minute|minutes)\b", "<N>m", normalized, flags=re.IGNORECASE)
+    normalized = re.sub(r"\b\d+\b", "<N>", normalized)
     normalized = re.sub(r"\s+", " ", normalized).strip()
     return normalized
 

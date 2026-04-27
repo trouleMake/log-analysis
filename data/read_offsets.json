@@ -1,4 +1,37 @@
 {
-  "F:\\CodeUsePython\\log-alert-system\\data\\logs\\.gitkeep": 1,
-  "F:\\CodeUsePython\\log-alert-system\\data\\logs\\first.log": 271
+  "version": 1,
+  "files": {
+    "F:\\CodeUsePython\\log-alert-system\\data\\logs\\.gitkeep": {
+      "path": "F:\\CodeUsePython\\log-alert-system\\data\\logs\\.gitkeep",
+      "offset": 1,
+      "size": 0,
+      "mtime": 0.0,
+      "inode": null,
+      "updated_at": ""
+    },
+    "F:\\CodeUsePython\\log-alert-system\\data\\logs\\first.log": {
+      "path": "F:\\CodeUsePython\\log-alert-system\\data\\logs\\first.log",
+      "offset": 271,
+      "size": 271,
+      "mtime": 1776653311.736947,
+      "inode": 1688849860321984,
+      "updated_at": "2026-04-27T06:44:55.232835+00:00"
+    },
+    "F:\\CodeUsePython\\log-alert-system\\data\\logs\\scenario_5000.log": {
+      "path": "F:\\CodeUsePython\\log-alert-system\\data\\logs\\scenario_5000.log",
+      "offset": 407527,
+      "size": 407527,
+      "mtime": 1776758738.8233242,
+      "inode": 1407374883611541,
+      "updated_at": "2026-04-27T06:44:55.582582+00:00"
+    },
+    "F:\\CodeUsePython\\log-alert-system\\data\\logs\\scenario_5000_replay.log": {
+      "path": "F:\\CodeUsePython\\log-alert-system\\data\\logs\\scenario_5000_replay.log",
+      "offset": 407527,
+      "size": 407527,
+      "mtime": 1776758738.8233242,
+      "inode": 1407374883611628,
+      "updated_at": "2026-04-27T06:44:56.472943+00:00"
+    }
+  }
 }

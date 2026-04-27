@@ -37,14 +37,24 @@ class WebhookConfig:
 
 
 @dataclass
+class MultilineConfig:
+    enabled: bool = True
+    start_pattern: str = r"^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}"
+    max_lines: int = 200
+
+
+@dataclass
 class AppConfig:
     log_dir: Path = LOG_DIR
     report_dir: Path = REPORT_DIR
     offset_file: Path = OFFSET_FILE
+    include_patterns: list[str] = field(default_factory=lambda: ["*.log"])
+    exclude_patterns: list[str] = field(default_factory=lambda: ["*.gz", "*.tmp", "*.zip"])
     keywords: list[str] = field(default_factory=lambda: ["error", "timeout", "exception"])
     report_filename_prefix: str = "daily_report"
     smtp: SMTPConfig = field(default_factory=SMTPConfig)
     webhook: WebhookConfig = field(default_factory=WebhookConfig)
+    multiline: MultilineConfig = field(default_factory=MultilineConfig)
 
 
 def _load_yaml(path: Path) -> dict[str, Any]:
@@ -155,11 +165,14 @@ def load_app_config(path: Path | None = None) -> AppConfig:
 
     smtp_data = data.get("smtp", {})
     webhook_data = data.get("webhook", {})
+    multiline_data = data.get("multiline", {})
 
     config = AppConfig(
         log_dir=Path(data.get("log_dir", LOG_DIR)),
         report_dir=Path(data.get("report_dir", REPORT_DIR)),
         offset_file=Path(data.get("offset_file", OFFSET_FILE)),
+        include_patterns=list(data.get("include_patterns", ["*.log"])),
+        exclude_patterns=list(data.get("exclude_patterns", ["*.gz", "*.tmp", "*.zip"])),
         keywords=data.get("keywords", ["error", "timeout", "exception"]),
         report_filename_prefix=data.get("report_filename_prefix", "daily_report"),
         smtp=SMTPConfig(
@@ -175,6 +188,14 @@ def load_app_config(path: Path | None = None) -> AppConfig:
             enabled=bool(webhook_data.get("enabled", False)),
             url=webhook_data.get("url", ""),
             timeout=int(webhook_data.get("timeout", 5)),
+        ),
+        multiline=MultilineConfig(
+            enabled=bool(multiline_data.get("enabled", True)),
+            start_pattern=multiline_data.get(
+                "start_pattern",
+                r"^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}",
+            ),
+            max_lines=int(multiline_data.get("max_lines", 200)),
         ),
     )
 
