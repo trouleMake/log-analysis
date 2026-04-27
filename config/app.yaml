@@ -2,6 +2,17 @@ log_dir: data/logs
 report_dir: data/reports
 offset_file: data/read_offsets.json
 report_filename_prefix: daily_report
+include_patterns:
+  - "*.log"
+exclude_patterns:
+  - "*.gz"
+  - "*.tmp"
+  - "*.zip"
+
+multiline:
+  enabled: true
+  start_pattern: '^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}'
+  max_lines: 200
 
 keywords:
   - error

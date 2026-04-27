@@ -1,17 +1,28 @@
 rules:
-  - name: error count threshold
-    type: level_threshold
-    level: ERROR
-    threshold: 5
+  - name: concentrated error burst
+    type: time_window_burst
+    min_error_count: 40
+    min_error_ratio: 0.70
+    max_duration_seconds: 900
     severity: high
 
-  - name: timeout keyword threshold
-    type: keyword_threshold
-    keyword: timeout
-    threshold: 3
-    severity: medium
+  - name: high-impact repeated exception
+    type: exception_group
+    min_count: 120
+    min_sources: 2
+    severity_hint: medium
+    severity: high
 
-  - name: repeated exception threshold
-    type: exception_frequency
-    threshold: 3
+  - name: core module degradation
+    type: source_prefix_cluster
+    prefixes:
+      - core.
+    min_error_count: 300
+    min_error_ratio: 0.60
+    severity: critical
+
+  - name: critical error cluster
+    type: critical_burst
+    min_count: 3
+    window_seconds: 60
     severity: high

@@ -1,58 +1,110 @@
 # Log Alert System
 
-一个中小型 Python 项目，用于对应用日志或服务器日志做增量读取、分析、日报生成与告警。
+Log Alert System is a lightweight Python tool for incremental log analysis and alerting. It reads application logs,
+parses structured records, groups common exceptions, generates Markdown reports, and can send alerts through SMTP or a
+webhook when configured rules are matched.
 
-## 功能
+The current scope is intentionally small: local file scanning, parsing, analysis, reports, and alerts. It does not
+include a Web UI, Prometheus integration, database storage, rule DSL, or template clustering service.
 
-- 关键词检索
-- 错误级别统计
-- 高频异常聚合
-- Markdown 日报生成
-- 达到阈值时通过邮件或 Webhook 告警
-
-## 目录结构
-
-```text
-log-alert-system/
-├── app/
-├── config/
-├── data/
-├── tests/
-├── requirements.txt
-└── README.md
-```
-
-## 快速开始
+## Install
 
 ```bash
 python -m venv .venv
-.venv\Scripts\activate
-pip install -r requirements.txt
+.\.venv\Scripts\activate
+pip install -e ".[dev]"
+```
+
+Runtime-only install:
+
+```bash
+pip install -e .
+```
+
+## Run
+
+Use the CLI entry point:
+
+```bash
+log-analysis scan --config config/app.yaml
+```
+
+The legacy module command still works:
+
+```bash
 python -m app.main
 ```
 
-## 日志格式
+## Configuration
 
-优先支持如下格式：
+Application configuration lives in `config/app.yaml`.
 
-```text
-2026-04-20 10:30:45 [ERROR] api.service - ValueError: invalid user id 123
-2026-04-20T10:30:45 INFO worker - task completed
+```yaml
+log_dir: data/logs
+report_dir: data/reports
+offset_file: data/read_offsets.json
+report_filename_prefix: daily_report
+include_patterns:
+  - "*.log"
+exclude_patterns:
+  - "*.gz"
+  - "*.tmp"
+  - "*.zip"
+
+multiline:
+  enabled: true
+  start_pattern: '^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}'
+  max_lines: 200
+
+keywords:
+  - error
+  - exception
+  - timeout
 ```
 
-如果格式不标准，系统也会尝试自动推断级别。
+Rules are configured in `config/rules.yaml`.
 
-## 配置
+## Multiline Logs
 
-- [config/app.yaml](/F:/CodeUsePython/log-alert-system/config/app.yaml)
-- [config/rules.yaml](/F:/CodeUsePython/log-alert-system/config/rules.yaml)
+`MultilineAggregator` sits between `LogReader` and the parser:
 
-你可以在 `app.yaml` 中配置日志目录、关键词、SMTP、Webhook。
-你可以在 `rules.yaml` 中定义阈值规则。
+```text
+LogReader -> MultilineAggregator -> Parser -> Analyzer -> Report / Alert
+```
 
-## 运行结果
+When `multiline.enabled` is true, a line matching `start_pattern` starts a new log event. Lines that do not match are
+appended to the current event. This keeps Java, Python, and Spring Boot stack traces together as one parsed record.
 
-- 增量读取 `data/logs/` 中的日志文件
-- 将读取偏移保存到 `data/read_offsets.json`
-- 在 `data/reports/` 下生成日报
-- 规则命中后发送告警；未配置 SMTP 时默认打印到控制台
+`max_lines` forces a flush when a single event grows too large, preventing an unbounded stack trace from staying in
+memory.
+
+Set `multiline.enabled: false` to keep the old behavior where each physical line is parsed as one log record.
+
+## Offset State
+
+Offsets are stored as JSON at `offset_file`, defaulting to `data/read_offsets.json`. Each tracked file stores:
+
+- `path`
+- `offset`
+- `size`
+- `mtime`
+- `inode` when supported by the platform
+- `updated_at`
+
+The reader handles normal append-only reads, truncation, and same-path rotation. If the file shrinks below the saved
+offset, or the inode changes, reading restarts from byte `0`. Offset writes are atomic: a temporary file is written,
+flushed, fsynced, and then replaced into place.
+
+## Test And Quality
+
+```bash
+pytest
+ruff check .
+black --check .
+```
+
+Useful end-to-end command:
+
+```bash
+log-analysis scan --config config/app.yaml
+```

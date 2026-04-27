@@ -16,9 +16,13 @@ class ParserTests(unittest.TestCase):
         self.assertEqual(record.level, "WARNING")
         self.assertEqual(record.source, "unknown")
 
-    def test_normalize_exception_masks_numbers(self) -> None:
-        normalized = normalize_exception("TimeoutError: user 42 failed after 30 seconds")
-        self.assertIn("<num>", normalized)
+    def test_normalize_exception_builds_template(self) -> None:
+        normalized = normalize_exception("TimeoutError: upstream inventory request timed out after 3001ms")
+        self.assertEqual(normalized, "TimeoutError: upstream inventory request timed out after <N>ms")
+
+    def test_normalize_exception_masks_ids(self) -> None:
+        normalized = normalize_exception("TokenDriftError: lease token drift detected for shard 7")
+        self.assertIn("shard <ID>", normalized)
 
 
 if __name__ == "__main__":
